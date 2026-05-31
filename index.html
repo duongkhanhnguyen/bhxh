@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InsureSim Pro v1.0 - Hệ thống Thực hành Kê khai Bảo hiểm Xã hội Điện tử</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f0f4f8; margin: 0; padding: 0; color: #334155; }
+        header { background: linear-gradient(to right, #1e3a8a, #0369a1); color: white; padding: 20px; border-bottom: 4px solid #06b6d4; }
+        .header-container { max-width: 1000px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+        .main-container { max-width: 1000px; margin: 20px auto; padding: 0 15px; }
+        
+        /* THANH ĐIỀU HƯỚNG TAB */
+        .tab-menu { display: flex; background: white; padding: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); border-radius: 8px; margin-bottom: 20px; gap: 8px; }
+        .tab-btn { flex: 1; padding: 12px 5px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 13px; background-color: transparent; color: #64748b; transition: all 0.2s; text-align: center; }
+        .tab-btn:hover { background-color: #f1f5f9; color: #1e3a8a; }
+        .tab-btn.active { background-color: #0369a1; color: white; box-shadow: 0 2px 4px rgba(3,105,161,0.2); }
+        
+        /* CARD HỒ SƠ */
+        .card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; margin-bottom: 20px; }
+        .card-dark { background: #0f172a; color: white; padding: 25px; border-radius: 12px; margin-bottom: 20px; }
+        .card-title { font-size: 17px; font-weight: bold; margin-top: 0; margin-bottom: 15px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; color: #1e3a8a; display: flex; align-items: center; gap: 8px; }
+        .card-dark .card-title { color: #38bdf8; border-bottom-color: #334155; }
+        
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; }
+        @media (max-width: 768px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+        
+        .form-group { margin-bottom: 15px; }
+        .form-group-full { margin-bottom: 15px; grid-column: span 2; }
+        label { display: block; font-size: 11px; font-weight: bold; color: #64748b; text-transform: uppercase; margin-bottom: 5px; letter-spacing: 0.5px; }
+        
+        input[type="text"], input[type="number"], select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; box-sizing: border-box; background-color: #ffffff; color: #1e293b; }
+        .card-dark input { background: #1e293b; border-color: #334155; color: white; }
+        
+        input[type="file"] { width: 100%; padding: 8px; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 6px; font-size: 13px; cursor: pointer; }
+        
+        .btn-container { margin-top: 20px; display: flex; justify-content: space-between; }
+        .btn-blue { background-color: #0369a1; color: white; font-weight: bold; padding: 12px 24px; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; }
+        .btn-green { background-color: #16a34a; color: white; font-weight: bold; padding: 12px 24px; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; text-transform: uppercase; }
+        .btn-orange { background-color: #ea580c; color: white; font-weight: bold; padding: 12px 24px; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; }
+        
+        table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 15px; background: white; }
+        th { background-color: #f8fafc; padding: 12px; font-weight: bold; color: #475569; border-bottom: 2px solid #e2e8f0; text-align: left; }
+        td { padding: 12px; border-bottom: 1px solid #f1f5f9; color: #475569; }
+        
+        .badge { padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; display: inline-block; }
+        .badge-success { background-color: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+        
+        .modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); display: none; justify-content: center; align-items: center; z-index: 999; padding: 15px; }
+        .modal-content { background: white; padding: 25px; border-radius: 12px; max-width: 480px; width: 100%; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
+        .receipt-box { background: #f8fafc; padding: 15px; border: 1px solid #e2e8f0; border-radius: 8px; font-family: monospace; margin: 15px 0; line-height: 1.6; border-left: 4px solid #0369a1; }
+
+        /* MẶC ĐỊNH ẨN VÙNG IN TRÊN MÀN HÌNH */
+        #print-document-zone { display: none; }
+
+        /* ========================================================
+           HỆ THỐNG CSS ĐƯỢC LÀM MỚI TOÀN BỘ CHO PHẦN IN ẤN CHUẨN A4
+        ======================================================== */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 12mm 15mm 12mm 15mm; /* Khoảng cách lề cân đối để ép trong 1 trang */
+            }
+            
+            /* Ẩn hoàn toàn giao diện ứng dụng web */
+            body * { display: none !important; } 
+            
+            /* Chỉ kích hoạt vùng in và ép hiển thị đúng bản chất */
+            #print-document-zone { 
+                display: block !important; 
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100% !important;
+                background: #ffffff !important;
+                color: #000000 !important;
+                font-family: "Times New Roman", Times, serif !important;
+                font-size: 13.5px !important;
+                line-height: 1.45 !important;
+                box-sizing: border-box;
+            }
+            #print-document-zone * { display: revert !important; } /* Khôi phục lại hiển thị gốc của trình duyệt, chặn lỗi block thừa */
+
+            /* Tiêu ngữ Hành chính Quốc gia */
+            .print-header-table {
+                width: 100% !important;
+                margin-bottom: 15px;
+                border-collapse: collapse !important;
+            }
+            .print-header-table td {
+                border: none !important;
+                padding: 0 !important;
+                text-align: center !important;
+                vertical-align: top;
+                color: #000000 !important;
+            }
+            .national-title { font-size: 12.5px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.3px; }
+            .national-sub { font-size: 13.5px; font-weight: bold; margin-top: 3px; }
+            .line-decoration { width: 130px; height: 1px; background: #000000; margin: 4px auto 0 auto; }
+            
+            .print-main-title { 
+                text-align: center; 
+                font-size: 17px; 
+                font-weight: bold; 
+                margin: 20px 0 15px 0; 
+                text-transform: uppercase; 
+                letter-spacing: 0.5px;
+                color: #000000 !important;
+            }
+            
+            /* BẢNG THÔNG TIN LIÊN TỤC (SỬ DỤNG ĐỂ ÉP TIÊU ĐỀ VÀ SỐ LIỆU TRÊN CÙNG 1 HÀNG) */
+            .print-info-table {
+                width: 100% !important;
+                border-collapse: collapse !important;
+                margin-bottom: 5px;
+            }
+            .print-info-table td {
+                border: none !important;
+                padding: 4px 0 !important;
+                vertical-align: bottom !important;
+                font-size: 14px !important;
+                color: #000000 !important;
+                background: transparent !important;
+            }
+            .lbl-cell {
+                font-weight: bold !important;
+                white-space: nowrap !important; /* Tuyệt đối không cho chữ tiêu đề tự ý xuống hàng */
+                padding-right: 4px !important;
+            }
+            .dots-cell {
+                background-image: radial-gradient(circle, #000000 1px, transparent 1px) !important;
+                background-position: bottom 3px left !important;
+                background-size: 5px 1px !important;
+                background-repeat: repeat-x !important;
+                width: 10px; /* Tự co giãn linh hoạt chiếm phần còn thừa */
+            }
+            .val-cell {
+                white-space: nowrap !important; /* Ép giá trị số liệu/văn bản nằm trên một hàng */
+                padding-left: 5px !important;
+                font-weight: normal !important;
+            }
+
+            /* SỬA LỖI ĐỊNH DẠNG BẢNG: Trả về cấu trúc bảng lưới chuẩn */
+            .print-data-table { 
+                width: 100% !important; 
+                border-collapse: collapse !important; 
+                margin-top: 15px; 
+                margin-bottom: 20px;
+                table-layout: fixed !important; /* Định hình cột cứng cáp */
+            }
+            .print-data-table th, .print-data-table td { 
+                border: 1px solid #000000 !important; 
+                padding: 8px 10px !important; 
+                font-size: 13.5px !important; 
+                color: #000000 !important;
+                background: transparent !important;
+                text-align: left !important;
+            }
+            .print-data-table th { 
+                font-weight: bold !important; 
+                text-align: center !important; 
+                background-color: #eaeaea !important; 
+                text-transform: uppercase;
+                font-size: 12.5px !important;
+            }
+            
+            /* Khối chữ ký bên dưới */
+            .print-footer-table {
+                width: 100% !important;
+                border-collapse: collapse !important;
+                margin-top: 20px;
+            }
+            .print-footer-table td {
+                border: none !important;
+                padding: 0 !important;
+                text-align: center !important;
+                vertical-align: top;
+                width: 50%;
+                color: #000000 !important;
+            }
+            .print-stamp {
+                color: #dc2626 !important; 
+                font-weight: bold !important; 
+                border: 2px dashed #dc2626 !important; 
+                padding: 6px 12px !important; 
+                margin-top: 15px; 
+                display: inline-block !important;
+                font-size: 11.5px !important;
+                text-align: center !important;
+                line-height: 1.3 !important;
+                font-family: Arial, sans-serif !important;
+                text-transform: uppercase;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-container">
+            <div>
+                <div style="font-size: 22px; font-weight: 900; color: #ccfbf1; letter-spacing: 0.5px;">INSURESIM PRO v1.0</div>
+                <div style="font-size: 12px; color: #e0f2fe; margin-top: 4px; text-transform: uppercase;">Hệ thống Thực hành Kê khai Bảo hiểm Xã hội Điện tử</div>
+            </div>
+            <div style="text-align: right; background: rgba(255,255,255,0.1); padding: 8px 15px; border-radius: 6px; border: 1px solid #0284c7;">
+                <div style="font-size: 11px; color: #bae6fd;">Cổng điện tử BHXH Việt Nam</div>
+                <div style="font-size: 13px; font-weight: bold; color: #22c55e;">● Chế độ Offline Máy tính</div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-container">
+        
+        <!-- THANH ĐIỀU HƯỚNG TAB -->
+        <div class="tab-menu">
+            <button type="button" id="btn-tab-1" onclick="switchTab('tab-1')" class="tab-btn active">TAB 1: Thông Tin Doanh Nghiệp</button>
+            <button type="button" id="btn-tab-2" onclick="switchTab('tab-2')" class="tab-btn">TAB 2: Nghĩa Vụ Đóng BHXH</button>
+            <button type="button" id="btn-tab-3" onclick="switchTab('tab-3')" class="tab-btn">TAB 3: Khai Báo Quyền Lợi NLĐ</button>
+            <button type="button" id="btn-tab-4" onclick="switchTab('tab-4')" class="tab-btn">TAB 4: Kết Quả Xử Lý (<span id="count-badge">0</span>)</button>
+        </div>
+
+        <div id="tab-content-housing">
+            
+            <!-- TAB 1: THÔNG TIN DOANH NGHIỆP -->
+            <div id="tab-1" style="display: block;">
+                <div class="card">
+                    <div class="card-title">🏢 Đơn Vị Sử Dụng Lao Động</div>
+                    <div class="grid-2">
+                        <div class="form-group-full">
+                            <label>Tên cơ quan / Doanh nghiệp thực hành *</label>
+                            <input type="text" id="ins-biz-name" value="CÔNG TY CỔ PHẦN THƯƠNG MẠI VÀ LOGISTICS QUỐC TẾ">
+                        </div>
+                        <div class="form-group">
+                            <label>Mã số BHXH đơn vị (Mã đơn vị) *</label>
+                            <input type="text" id="ins-biz-code" value="TW9999Z">
+                        </div>
+                        <div class="form-group">
+                            <label>Mã số thuế doanh nghiệp *</label>
+                            <input type="text" id="ins-biz-mst" value="0102030405">
+                        </div>
+                        <div class="form-group-full">
+                            <label>Địa chỉ trụ sở liên lạc *</label>
+                            <input type="text" id="ins-biz-addr" value="Tòa nhà thực hành Nhân sự, Quận 1, TP. Hồ Chí Minh">
+                        </div>
+                        <div class="form-group">
+                            <label>Cơ quan BHXH Tỉnh/Thành phố quản lý *</label>
+                            <input type="text" id="ins-province" value="Bảo hiểm xã hội Thành phố Hồ Chí Minh">
+                        </div>
+                        <div class="form-group">
+                            <label>Cơ quan BHXH Quận/Huyện tiếp nhận trực tiếp *</label>
+                            <input type="text" id="ins-manage" value="Bảo hiểm xã hội Quận 1">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-dark">
+                    <div class="card-title">🎓 Thông Tin Học Viên Khai Báo</div>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>Họ và Tên Sinh Viên *</label>
+                            <input type="text" id="ins-student-name" value="Trần Văn Học Viên">
+                        </div>
+                        <div class="form-group">
+                            <label>Mã Số Sinh Viên (MSSV) *</label>
+                            <input type="text" id="ins-student-id" value="SV20261102">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="btn-container">
+                    <div></div>
+                    <button type="button" onclick="switchTab('tab-2')" class="btn-blue">Tiếp theo: Khai Nghĩa vụ Đóng ➔</button>
+                </div>
+            </div>
+
+            <!-- TAB 2: NGHĨA VỤ ĐÓNG BHXH -->
+            <div id="tab-2" style="display: none;">
+                <div class="card">
+                    <div class="card-title">📝 Kê Khai Quỹ Lương & Nghĩa Vụ Đóng Lên Cơ Quan BHXH</div>
+                    <div class="grid-2" style="background: #f8fafc; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0; margin-bottom: 20px;">
+                        <div class="form-group">
+                            <label>Chọn Năm thực hành</label>
+                            <select id="ins-year" onchange="autoCalculatePremium()">
+                                <option value="2026" selected>2026</option>
+                                <option value="2027">2027</option>
+                                <option value="2028">2028</option>
+                                <option value="2029">2029</option>
+                                <option value="2030">2030</option>
+                                <option value="2031">2031</option>
+                                <option value="2032">2032</option>
+                                <option value="2033">2033</option>
+                                <option value="2034">2034</option>
+                                <option value="2035">2035</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Chọn Kỳ kê khai phát sinh *</label>
+                            <select id="ins-period">
+                                <option value="Tháng 01">Tờ khai tháng 01</option>
+                                <option value="Tháng 02">Tờ khai tháng 02</option>
+                                <option value="Tháng 03">Tờ khai tháng 03</option>
+                                <option value="Tháng 04">Tờ khai tháng 04</option>
+                                <option value="Tháng 05">Tờ khai tháng 05</option>
+                                <option value="Tháng 06">Tờ khai tháng 06</option>
+                                <option value="Tháng 07">Tờ khai tháng 07</option>
+                                <option value="Tháng 08">Tờ khai tháng 08</option>
+                                <option value="Tháng 09">Tờ khai tháng 09</option>
+                                <option value="Tháng 10">Tờ khai tháng 10</option>
+                                <option value="Tháng 11">Tờ khai tháng 11</option>
+                                <option value="Tháng 12">Tờ khai tháng 12</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>Tổng số người đóng trong tháng *</label>
+                            <input type="number" id="ins-total-staff" value="10" onchange="autoCalculatePremium()">
+                        </div>
+                        <div class="form-group">
+                            <label>Tổng Quỹ tiền lương đóng BHXH (VND) *</label>
+                            <input type="number" id="ins-salary-fund" value="50000000" onchange="autoCalculatePremium()">
+                        </div>
+                    </div>
+
+                    <div class="grid-3" style="margin-top: 15px;">
+                        <div class="form-group">
+                            <label>Tổng tiền BHXH (25%)</label>
+                            <input type="number" id="ins-amt-bhxh" value="12500000">
+                        </div>
+                        <div class="form-group">
+                            <label>Tổng tiền BHYT (4.5%)</label>
+                            <input type="number" id="ins-amt-bhyt" value="2250000">
+                        </div>
+                        <div class="form-group">
+                            <label>Tổng tiền BHTN (2.5%)</label>
+                            <input type="number" id="ins-amt-bhtn" value="1250000">
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-top: 15px; background: #fffbeb; padding: 15px; border-radius: 8px; border: 1px solid #fef3c7;">
+                        <label style="color: #b45309;">📎 Đính kèm Hồ sơ minh chứng nghiệp vụ (D02-TS, HĐLĐ...) *</label>
+                        <input type="file" id="file-tab-2">
+                    </div>
+
+                    <div class="btn-container">
+                        <button type="button" onclick="switchTab('tab-3')" class="btn-orange">➔ Chuyển khai báo Quyền lợi NLĐ</button>
+                        <button type="button" onclick="submitTab2Obligation()" class="btn-green">💾 Ký Số & Gửi Tờ Khai Đóng BHXH</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: KHAI BÁO QUYỀN LỢI (6 CHẾ ĐỘ) -->
+            <div id="tab-3" style="display: none;">
+                <div class="card">
+                    <div class="card-title">🏥 Giải Quyết Hồ Sơ Chế Độ Bảo Hiểm Của Người Lao Động</div>
+                    <div style="background: #f8fafc; padding: 20px; border-radius: 8px; border: 1px solid #e2e8f0;">
+                        
+                        <!-- 1. Ốm đau -->
+                        <div class="grid-3" style="align-items: center; border-bottom: 1px dashed #e2e8f0; padding-bottom: 10px; margin-bottom: 10px;">
+                            <div style="font-weight: bold; color: #1e3a8a;">1. Chế độ Ốm đau</div>
+                            <div><label>Số người</label><input type="number" id="claim-om-qty" value="1"></div>
+                            <div><label>Số tiền (VND)</label><input type="number" id="claim-om-money" value="1200000"></div>
+                        </div>
+                        
+                        <!-- 2. Thai sản -->
+                        <div class="grid-3" style="align-items: center; border-bottom: 1px dashed #e2e8f0; padding-bottom: 10px; margin-bottom: 10px;">
+                            <div style="font-weight: bold; color: #1e3a8a;">2. Chế độ Thai sản</div>
+                            <div><label>Số người</label><input type="number" id="claim-thai-qty" value="0"></div>
+                            <div><label>Số tiền (VND)</label><input type="number" id="claim-thai-money" value="0"></div>
+                        </div>
+
+                        <!-- 3. Tai nạn lao động & Bệnh nghề nghiệp -->
+                        <div class="grid-3" style="align-items: center; border-bottom: 1px dashed #e2e8f0; padding-bottom: 10px; margin-bottom: 10px;">
+                            <div style="font-weight: bold; color: #1e3a8a;">3. Chế độ TNLĐ - BNN</div>
+                            <div><label>Số người</label><input type="number" id="claim-tnld-qty" value="0"></div>
+                            <div><label>Số tiền (VND)</label><input type="number" id="claim-tnld-money" value="0"></div>
+                        </div>
+
+                        <!-- 4. Hưu trí -->
+                        <div class="grid-3" style="align-items: center; border-bottom: 1px dashed #e2e8f0; padding-bottom: 10px; margin-bottom: 10px;">
+                            <div style="font-weight: bold; color: #1e3a8a;">4. Chế độ Hưu trí</div>
+                            <div><label>Số người</label><input type="number" id="claim-huu-qty" value="0"></div>
+                            <div><label>Số tiền (VND)</label><input type="number" id="claim-huu-money" value="0"></div>
+                        </div>
+
+                        <!-- 5. Tử tuất -->
+                        <div class="grid-3" style="align-items: center; border-bottom: 1px dashed #e2e8f0; padding-bottom: 10px; margin-bottom: 10px;">
+                            <div style="font-weight: bold; color: #1e3a8a;">5. Chế độ Tử tuất</div>
+                            <div><label>Số người</label><input type="number" id="claim-tuat-qty" value="0"></div>
+                            <div><label>Số tiền (VND)</label><input type="number" id="claim-tuat-money" value="0"></div>
+                        </div>
+
+                        <!-- 6. Bảo hiểm thất nghiệp -->
+                        <div class="grid-3" style="align-items: center; padding-bottom: 5px;">
+                            <div style="font-weight: bold; color: #1e3a8a;">6. Chế độ BH Thất nghiệp</div>
+                            <div><label>Số người</label><input type="number" id="claim-bhtn-qty" value="0"></div>
+                            <div><label>Số tiền (VND)</label><input type="number" id="claim-bhtn-money" value="0"></div>
+                        </div>
+
+                    </div>
+
+                    <div class="form-group" style="margin-top: 15px; background: #fffbeb; padding: 15px; border-radius: 8px; border: 1px solid #fef3c7;">
+                        <label style="color: #b45309; font-weight: bold;">📎 ĐÍNH KÈM CHỨNG TỪ HƯỞNG CHẾ ĐỘ (GIẤY RA VIỆN, GIẤY CHỨNG SINH...) *</label>
+                        <input type="file" id="file-tab-3">
+                    </div>
+
+                    <div class="btn-container">
+                        <button type="button" onclick="switchTab('tab-2')" class="btn-blue">⬅ Quay lại Nghĩa vụ đóng</button>
+                        <button type="button" onclick="submitTab3Benefits()" class="btn-green">💾 Ký Số & Gửi Tờ Khai Quyền Lợi</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: KẾT QUẢ XỬ LÝ -->
+            <div id="tab-4" style="display: none;">
+                <div class="card">
+                    <div class="card-title">📊 Nhật Ký Tiếp Nhận Hồ Sơ BHXH & Chấm Điểm Tự Động</div>
+                    <div style="overflow-x: auto;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Mã Hồ Sơ</th>
+                                    <th>Phân Loại</th>
+                                    <th>Kỳ Thực Hành</th>
+                                    <th>Nội Dung Chi Tiết & Tài Liệu</th>
+                                    <th>Trạng Thái</th>
+                                    <th style="text-align:center;">Hành Động</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ins-history-table-body">
+                                <tr>
+                                    <td colspan="6" style="text-align: center; padding: 30px; color: #94a3b8; font-style: italic;">
+                                        Chưa có hồ sơ bảo hiểm trực tuyến nào được gửi.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- POPUP THÀNH CÔNG -->
+    <div id="ins-modal-receipt" class="modal">
+        <div class="modal-content">
+            <h3 style="color: #16a34a; margin-top: 0;">✓ Nộp hồ sơ BHXH thành công!</h3>
+            <div class="receipt-box">
+                <b>Mã số hồ sơ:</b> <span id="p-id" style="color:#0369a1; font-weight:bold;"></span><br>
+                <b>Loại hồ sơ:</b> <span id="p-type"></span><br>
+                <b>Chi tiết số liệu:</b> <br><span id="p-details"></span>
+            </div>
+            <button type="button" onclick="closeModalAndGoToTab4()" style="background:#0369a1; color:white; font-weight:bold; width:100%; padding:11px; border:none; border-radius:6px; cursor:pointer;">
+                Xem Trạng Thái Duyệt Tại Tab 4
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================================
+         KHU VỰC ĐỊNH DẠNG TRANG IN CHUẨN VĂN BẢN HÀNH CHÍNH
+    ======================================================== -->
+    <div id="print-document-zone">
+        <!-- Tiêu ngữ hành chính chia làm 2 cột rõ ràng, không lệch -->
+        <table class="print-header-table">
+            <tr>
+                <td style="width: 45%;">
+                    <div style="font-size: 13px; text-transform: uppercase;">CỔNG THÔNG TIN ĐIỆN TỬ</div>
+                    <div style="font-size: 13px; font-weight: bold; text-transform: uppercase; margin-top: 2px;">BẢO HIỂM XÃ HỘI VIỆT NAM</div>
+                    <div style="width: 60px; height: 0.5px; background: #000; margin: 4px auto 0 auto;"></div>
+                </td>
+                <td style="width: 55%;">
+                    <div class="national-title">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
+                    <div class="national-sub">Độc lập - Tự do - Hạnh phúc</div>
+                    <div class="line-decoration"></div>
+                </td>
+            </tr>
+        </table>
+        
+        <div class="print-main-title">XÁC NHẬN TIẾP NHẬN HỒ SƠ ĐIỆN TỬ CÔNG BHXH</div>
+        
+        <!-- Sử dụng cấu trúc Table 3 ô ẩn viền giúp Nhãn và Dữ liệu Luôn nằm trên 1 Hàng -->
+        <table class="print-info-table">
+            <tr>
+                <td class="lbl-cell" style="width: 140px;">Học viên thực hiện</td>
+                <td class="dots-cell"></td>
+                <td id="pr-student" class="val-cell" style="width: 200px;"></td>
+                <td class="lbl-cell" style="width: 170px; padding-left: 20px !important;">Mã số sinh viên (MSSV)</td>
+                <td class="dots-cell"></td>
+                <td id="pr-mssv" class="val-cell" style="width: 120px;"></td>
+            </tr>
+        </table>
+
+        <table class="print-info-table">
+            <tr>
+                <td class="lbl-cell" style="width: 165px;">Đơn vị kê khai thực hành</td>
+                <td class="dots-cell"></td>
+                <td id="pr-biz" class="val-cell" style="width: 485px;"></td>
+            </tr>
+        </table>
+
+        <table class="print-info-table">
+            <tr>
+                <td class="lbl-cell" style="width: 185px;">Mã số cơ quan BHXH đơn vị</td>
+                <td class="dots-cell"></td>
+                <td id="pr-code" class="val-cell" style="width: 155px;"></td>
+                <td class="lbl-cell" style="width: 200px; padding-left: 20px !important;">Mã số thuế doanh nghiệp (MST)</td>
+                <td class="dots-cell"></td>
+                <td id="pr-mst" class="val-cell" style="width: 110px;"></td>
+            </tr>
+        </table>
+
+        <table class="print-info-table">
+            <tr>
+                <td class="lbl-cell" style="width: 255px;">Cơ quan BHXH tiếp nhận hồ sơ trực tiếp</td>
+                <td class="dots-cell"></td>
+                <td id="pr-manage" class="val-cell" style="width: 395px;"></td>
+            </tr>
+        </table>
+        
+        <!-- Bảng hiển thị thông số chi tiết hệ thống lưới phẳng -->
+        <table class="print-data-table">
+            <thead>
+                <tr>
+                    <th style="width: 32%;">Thông số hệ thống</th>
+                    <th style="width: 68%;">Chi tiết dữ liệu hồ sơ công điện tử ghi nhận</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><b>Mã số Hệ thống Hồ sơ</b></td>
+                    <td><span id="pr-id" style="font-family: monospace; font-weight: bold; font-size: 14px;"></span></td>
+                </tr>
+                <tr>
+                    <td><b>Loại hình Nghiệp vụ</b></td>
+                    <td><span id="pr-type"></span></td>
+                </tr>
+                <tr>
+                    <td><b>Kỳ thực hành kê khai</b></td>
+                    <td><span id="pr-period"></span></td>
+                </tr>
+                <tr>
+                    <td><b>Chi tiết số liệu nộp</b></td>
+                    <td style="word-break: break-all;"><span id="pr-details"></span></td>
+                </tr>
+                <tr>
+                    <td><b>Kết quả xác thực</b></td>
+                    <td><b style="color: #000000 !important;">Hệ thống Chấp Nhận Duyệt (Đã Chứng Thực Ký Số Điện Tử)</b></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Khối ký tên phê duyệt cuối văn bản -->
+        <table class="print-footer-table">
+            <tr>
+                <td>
+                    <p style="font-weight: bold; margin: 0 0 5px 0; text-transform: uppercase;">NGƯỜI KÊ KHAI HỒ SƠ</p>
+                    <p style="font-style: italic; font-size: 12px; margin: 0;">(Học viên thực hành ký, ghi rõ họ tên)</p>
+                </td>
+                <td>
+                    <p style="font-style: italic; font-size: 13px; margin: 0 0 5px 0;">Thành phố Hồ Chí Minh, Ngày 31 Tháng 05 Năm 2026</p>
+                    <p style="font-weight: bold; margin: 0; text-transform: uppercase;">CỔNG THÔNG TIN ĐIỆN TỬ BHXH</p>
+                    <div class="print-stamp">
+                        ✔ KHÁCH THỂ OFFLINE LAB<br>VERIFIED DIGITAL SIGNATURE
+                    </div>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <script>
+        var insRecords = [];
+
+        function switchTab(tabId) {
+            var tabs = ['tab-1', 'tab-2', 'tab-3', 'tab-4'];
+            for (var i = 0; i < tabs.length; i++) {
+                var content = document.getElementById(tabs[i]);
+                if (content) content.style.setProperty('display', 'none', 'important');
+                var btn = document.getElementById('btn-' + tabs[i]);
+                if (btn) btn.className = "tab-btn";
+            }
+            var targetContent = document.getElementById(tabId);
+            if (targetContent) targetContent.style.setProperty('display', 'block', 'important');
+            var targetBtn = document.getElementById('btn-' + tabId);
+            if (targetBtn) targetBtn.className = "tab-btn active";
+            window.scrollTo(0, 0);
+        }
+
+        function formatVND(amount) {
+            return Number(amount).toLocaleString('vi-VN') + " đ";
+        }
+
+        function autoCalculatePremium() {
+            try {
+                var fundEl = document.getElementById('ins-salary-fund');
+                if (!fundEl) return;
+                var fund = parseFloat(fundEl.value) || 0;
+                if (document.getElementById('ins-amt-bhxh')) document.getElementById('ins-amt-bhxh').value = Math.round(fund * 0.25);
+                if (document.getElementById('ins-amt-bhyt')) document.getElementById('ins-amt-bhyt').value = Math.round(fund * 0.045);
+                if (document.getElementById('ins-amt-bhtn')) document.getElementById('ins-amt-bhtn').value = Math.round(fund * 0.025);
+            } catch(e) {}
+        }
+
+        function submitTab2Obligation() {
+            var year = document.getElementById('ins-year') ? document.getElementById('ins-year').value : "2026";
+            var period = (document.getElementById('ins-period') ? document.getElementById('ins-period').value : "Tháng 01") + " Năm " + year;
+            var randomId = "BHXH-" + year + "-" + Math.floor(100000 + Math.random() * 900000);
+            var fund = document.getElementById('ins-salary-fund') ? parseFloat(document.getElementById('ins-salary-fund').value) || 0 : 0;
+            var staff = document.getElementById('ins-total-staff') ? document.getElementById('ins-total-staff').value : "0";
+            
+            var fileInput = document.getElementById('file-tab-2');
+            var fileName = fileInput && fileInput.files.length > 0 ? fileInput.files[0].name : "Không có tài liệu đính kèm";
+
+            var record = {
+                id: randomId, type: "Thu BHXH - Đóng Nghĩa Vụ", period: period,
+                pureDetails: "Số lao động: " + staff + " người | Quỹ lương: " + formatVND(fund) + " | Tiền BH (32.5%): " + formatVND(fund*0.325) + " | Tài liệu: " + fileName,
+                detailsText: "• Số NLĐ: " + staff + " người<br>• Quỹ lương: " + formatVND(fund) + "<br>• Tiền BH (32.5%): " + formatVND(fund*0.325) + "<br><span style='color:#b45309;'>📁 Tài liệu: " + fileName + "</span>",
+                status: "Hệ thống Chấp Nhận"
+            };
+            insRecords.unshift(record);
+            showModalReceipt(record, record.detailsText);
+        }
+
+        function submitTab3Benefits() {
+            var year = document.getElementById('ins-year') ? document.getElementById('ins-year').value : "2026";
+            var period = (document.getElementById('ins-period') ? document.getElementById('ins-period').value : "Tháng 01") + " Năm " + year;
+            var randomId = "QDCD-" + year + "-" + Math.floor(100000 + Math.random() * 900000);
+            
+            var omAmt = parseFloat(document.getElementById('claim-om-money').value) || 0;
+            var tsAmt = parseFloat(document.getElementById('claim-thai-money').value) || 0;
+            var tnldAmt = parseFloat(document.getElementById('claim-tnld-money').value) || 0;
+            var huuAmt = parseFloat(document.getElementById('claim-huu-money').value) || 0;
+            var tuatAmt = parseFloat(document.getElementById('claim-tuat-money').value) || 0;
+            var bhtnAmt = parseFloat(document.getElementById('claim-bhtn-money').value) || 0;
+            
+            var totalAmt = omAmt + tsAmt + tnldAmt + huuAmt + tuatAmt + bhtnAmt;
+
+            var fileInput = document.getElementById('file-tab-3');
+            var fileName = fileInput && fileInput.files.length > 0 ? fileInput.files[0].name : "Không có tài liệu đính kèm";
+
+            var detailsArr = [];
+            if(omAmt > 0) detailsArr.push("Ốm đau: " + formatVND(omAmt));
+            if(tsAmt > 0) detailsArr.push("Thai sản: " + formatVND(tsAmt));
+            if(tnldAmt > 0) detailsArr.push("TNLĐ-BNN: " + formatVND(tnldAmt));
+            if(huuAmt > 0) detailsArr.push("Hưu trí: " + formatVND(huuAmt));
+            if(tuatAmt > 0) detailsArr.push("Tử tuất: " + formatVND(tuatAmt));
+            if(bhtnAmt > 0) detailsArr.push("BH Thất nghiệp: " + formatVND(bhtnAmt));
+            
+            if(detailsArr.length === 0) detailsArr.push("Không phát sinh chi trả chế độ");
+
+            var record = {
+                id: randomId, type: "Giải Quyết Quyền Lợi NLĐ", period: period,
+                pureDetails: "Tổng đề nghị chi: " + formatVND(totalAmt) + " (" + detailsArr.join(", ") + ") | Tài liệu: " + fileName,
+                detailsText: "• Tổng đề nghị chi: <b>" + formatVND(totalAmt) + "</b><br>• Chi tiết: " + detailsArr.join(" / ") + "<br><span style='color:#b45309;'>📁 Chứng từ: " + fileName + "</span>", 
+                status: "Hệ thống Chấp Nhận"
+            };
+            insRecords.unshift(record);
+            showModalReceipt(record, record.detailsText);
+        }
+
+        function showModalReceipt(record, details) {
+            if (document.getElementById('p-id')) document.getElementById('p-id').innerText = record.id;
+            if (document.getElementById('p-type')) document.getElementById('p-type').innerText = record.type;
+            if (document.getElementById('p-details')) document.getElementById('p-details').innerHTML = details;
+            if (document.getElementById('ins-modal-receipt')) document.getElementById('ins-modal-receipt').style.display = 'flex';
+            if (document.getElementById('count-badge')) document.getElementById('count-badge').innerText = insRecords.length;
+            renderTab4Table();
+        }
+
+        function closeModalAndGoToTab4() {
+            if (document.getElementById('ins-modal-receipt')) document.getElementById('ins-modal-receipt').style.display = 'none';
+            switchTab('tab-4');
+        }
+
+        function renderTab4Table() {
+            var tbody = document.getElementById('ins-history-table-body');
+            if (!tbody) return;
+            tbody.innerHTML = "";
+            for (var i = 0; i < insRecords.length; i++) {
+                var item = insRecords[i];
+                var safeRecord = JSON.stringify({
+                    id: item.id, type: item.type, period: item.period, details: item.pureDetails
+                }).replace(/"/g, '&quot;');
+
+                tbody.innerHTML += "<tr>" +
+                    "<td><b>" + item.id + "</b></td>" +
+                    "<td>" + item.type + "</td>" +
+                    "<td>" + item.period + "</td>" +
+                    "<td>" + item.detailsText + "</td>" +
+                    "<td><span class='badge badge-success'>" + item.status + "</span></td>" +
+                    "<td style='text-align:center;'><button type='button' style='cursor:pointer; padding:4px 8px;' onclick=\"printSingleRecord('" + safeRecord + "')\">🖨️ In hồ sơ</button></td>" +
+                    "</tr>";
+            }
+        }
+
+        function printSingleRecord(recordJson) {
+            try {
+                var data = JSON.parse(recordJson.replace(/&quot;/g, '"'));
+                
+                if (document.getElementById('ins-student-name')) document.getElementById('pr-student').innerText = document.getElementById('ins-student-name').value;
+                if (document.getElementById('ins-student-id')) document.getElementById('pr-mssv').innerText = document.getElementById('ins-student-id').value;
+                if (document.getElementById('ins-biz-name')) document.getElementById('pr-biz').innerText = document.getElementById('ins-biz-name').value;
+                if (document.getElementById('ins-biz-code')) document.getElementById('pr-code').innerText = document.getElementById('ins-biz-code').value;
+                if (document.getElementById('ins-biz-mst')) document.getElementById('pr-mst').innerText = document.getElementById('ins-biz-mst').value;
+                if (document.getElementById('ins-manage')) document.getElementById('pr-manage').innerText = document.getElementById('ins-manage').value;
+                
+                document.getElementById('pr-id').innerText = data.id;
+                document.getElementById('pr-type').innerText = data.type;
+                document.getElementById('pr-period').innerText = data.period;
+                document.getElementById('pr-details').innerText = data.details;
+
+                window.print();
+            } catch(e) { alert("Có lỗi xảy ra khi in: " + e.message); }
+        }
+
+        window.onload = function() {
+            autoCalculatePremium();
+        };
+    </script>
+</body>
+</html>
